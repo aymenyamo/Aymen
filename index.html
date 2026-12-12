@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00875a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الدولار">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+
+<title>حاسبة العملات</title>
+<meta name="claude:search" content="A simple Arabic currency calculator for US dollars, Libyan dinars and CFA francs, styled like a modern banking app. The user picks a currency on a deep green header, types an amount, and sees it in the other two currencies on white cards with coloured coin badges. Exchange rates are editable and remembered, with a dated market reference rate updated daily, cash and cheque buttons, up or down arrows showing the change since the previous update, and a link to check the latest rate. Also known as a USD, LYD and XOF converter.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5f1,#06110b);--card:light-dark(#fff,#0f1f17);--ink:light-dark(#0b1510,#eef7f1);--muted:light-dark(#5b6b63,#9fb8ab);--line:light-dark(#dfeae4,#1e3328);--g1:#004d33;--g2:#00875a;--lime:#c6f36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.n{font-family:"Space Grotesk",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+.top{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--g2),var(--g1));color:#fff;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 34px;border-radius:0 0 32px 32px}
+.top::before,.top::after{content:"";position:absolute;border-radius:50%;border:28px solid rgba(255,255,255,.06)}
+.top::before{width:260px;height:260px;left:-90px;top:-110px}
+.top::after{width:180px;height:180px;left:40px;bottom:-120px;border-color:rgba(198,243,107,.12)}
+.in{position:relative;max-width:520px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:0;font-weight:700}
+.head span{font-size:14px;opacity:.8}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-bottom:18px}
+.seg button{font:600 16px "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:44px;border:0;border-radius:11px;background:transparent;color:#fff;cursor:pointer;opacity:.85}
+.seg button[aria-pressed=true]{background:#fff;color:var(--g1);opacity:1;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.lbl{font-size:15px;opacity:.85;margin:0 0 4px}
+.amt{display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(255,255,255,.35);padding-bottom:6px}
+.amt:focus-within{border-color:var(--lime)}
+#amt{flex:1;width:100%;font:700 clamp(40px,12vw,58px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;background:transparent;border:0;color:#fff;padding:4px 0;outline:none}
+.code{font:600 15px "Space Grotesk",system-ui,sans-serif;background:var(--lime);color:var(--g1);padding:4px 10px;border-radius:999px}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:12px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,60,35,.35)}
+.coin{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px "Space Grotesk","IBM Plex Sans Arabic",sans-serif;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.25)}
+.USD .coin{background:light-dark(#1d2a24,#3a4a42)}.LYD .coin{background:#00875a}.CFA .coin{background:#2563c9}
+.card .t{flex:1}
+.card p{margin:0}
+.nm{color:var(--muted);font-size:15px}
+.v{font:700 clamp(28px,8vw,40px)/1.15 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.v small{font-size:.45em;color:var(--muted);margin-left:.3em;font-weight:600}
+.x{display:flex;justify-content:center;margin:6px 0 22px}
+.x span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--muted)}
+.x b{color:var(--ink)}
+h2{font-size:17px;margin:0 0 12px;font-weight:600}
+.rates{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line)}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.rates label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.f{position:relative}
+.f input{width:100%;font:600 20px/1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;padding:13px 56px 13px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.f input:focus{border-color:var(--g2);outline:none}
+.f span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 13px "Space Grotesk",sans-serif;color:var(--muted)}
+.ref{margin-top:14px;padding:12px 14px;border-radius:14px;background:light-dark(#e6f6ee,#12291d)}
+.ref p{margin:0}.rt{font-size:13px;color:var(--muted)}.rv{font-weight:600;font-size:15px}
+.rb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.rb button{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 15px "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--g2);color:#fff;cursor:pointer}
+.rb b{font-size:19px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;font-size:14px;font-weight:600}
+.tr span{display:flex;align-items:center;gap:6px;padding-inline:4px}
+.up{color:light-dark(#c2410c,#fb923c)}.dn{color:light-dark(#047857,#34d399)}.eq{color:var(--muted)}
+.since{margin:2px 0 0;padding-inline:4px;font-size:13px;color:var(--muted)}
+.rb button[aria-pressed=false]{background:transparent;color:var(--g2);box-shadow:inset 0 0 0 1.5px var(--g2)}
+.chk{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.chk:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+@media(max-width:380px){.rg{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.card{animation:up .35s ease both}.card+.card{animation-delay:.06s}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <div class="head"><h1>حاسبة العملات</h1><span>دولار · دينار · سيفا</span></div>
+ <div class="seg" id="seg">
+  <button type="button" id="c-USD" data-c="USD">دولار</button>
+  <button type="button" id="c-LYD" data-c="LYD">دينار</button>
+  <button type="button" id="c-CFA" data-c="CFA">سيفا</button>
+ </div>
+ <label class="lbl" for="amt" id="amtLbl">المبلغ</label>
+ <div class="amt"><input id="amt" type="text" inputmode="decimal" value="100" autocomplete="off"><span class="code" id="amtU">USD</span></div>
+</div></header>
+<main>
+ <div id="out" aria-live="polite"></div>
+ <div class="x"><span id="cross"></span></div>
+ <section class="rates">
+  <h2>أسعار الصرف</h2>
+  <div class="rg">
+   <div><label for="rate">الدولار بالدينار</label><div class="f"><input id="rate" type="text" inputmode="decimal" autocomplete="off"><span>LYD</span></div></div>
+   <div><label for="rcfa">الدولار بالسيفا</label><div class="f"><input id="rcfa" type="text" inputmode="decimal" autocomplete="off"><span>CFA</span></div></div>
+  </div>
+  <div class="ref"><p class="rt" id="refT">سعر السوق الموازي</p>
+   <div class="rb"><button type="button" id="useRef"><span>نقدي</span><b class="n" id="vCash"></b></button><button type="button" id="useChq"><span>صكوك</span><b class="n" id="vChq"></b></button></div>
+   <div class="tr"><span id="dCash"></span><span id="dChq"></span></div><p class="since" id="since"></p></div>
+  <a class="chk" id="chk" href="https://t.me/dollar_ly">تحقق من السعر الآن في القناة ↗</a>
+  <p class="note">السعر يتحدث أوتوماتيكي كل يوم الساعة 1 الظهر. لو لقيت سعر أحدث في القناة اكتبه في الخانة. السيفا بسعرها العالمي.</p>
+ </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),amt=$('amt'),rate=$('rate'),rcfa=$('rcfa');
+const REF={t:'2026-12-12T12:16:20Z',LYD:11.56,CHQ:11.94,CFA:607.22,P:{t:'2026-12-10T19:51:00Z',LYD:11.57,CHQ:11.94}};
+const K={mode:'calc.mode.v1',LYD:'usdlyd.rate.v1',CFA:'usdcfa.rate.v1',cur:'calc.cur.v1'};
+const CUR={USD:{n:'بالدولار الأمريكي',s:'$',d:2},LYD:{n:'بالدينار الليبي',s:'ل.د',d:2},CFA:{n:'بالفرنك سيفا',s:'CFA',d:0}};
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const parse=s=>{s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[^\d.]/g,'');const n=parseFloat(s);return isFinite(n)?n:0};
+const fmt=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+let mode=get(K.mode,'cash');
+rate.value=mode==='cash'?REF.LYD:mode==='chq'?REF.CHQ:get(K.LYD,String(REF.LYD));rcfa.value=get(K.CFA,String(REF.CFA));
+const mark=()=>{$('useRef').setAttribute('aria-pressed',mode==='cash');$('useChq').setAttribute('aria-pressed',mode==='chq')};
+{const d=new Date(REF.t);$('refT').textContent='السوق الموازي من قناة dollar_ly · '+d.toLocaleDateString('ar-LY',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Tripoli'})+' '+d.toLocaleTimeString('ar-LY',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Tripoli'});$('vCash').textContent=fmt(REF.LYD,2);$('vChq').textContent=fmt(REF.CHQ,2);
+ const tz={timeZone:'Africa/Tripoli'},trend=(id,now,old)=>{const el=$(id),d=Math.round((now-old)*100)/100;el.className=d>0?'up':d<0?'dn':'eq';el.textContent=d>0?'▲ طلع '+fmt(d,2):d<0?'▼ نزل '+fmt(-d,2):'● ثابت'};
+ if(REF.P){trend('dCash',REF.LYD,REF.P.LYD);trend('dChq',REF.CHQ,REF.P.CHQ);const p=new Date(REF.P.t);$('since').textContent='مقارنة بالتحديث اللي قبله: '+p.toLocaleDateString('ar-LY',{...tz,weekday:'long'})+' '+p.toLocaleTimeString('ar-LY',{...tz,hour:'numeric',minute:'2-digit'})}}
+let cur=get(K.cur,'USD');if(!CUR[cur])cur='USD';
+function build(){
+ for(const c in CUR)$('c-'+c).setAttribute('aria-pressed',c===cur);
+ $('amtLbl').textContent='المبلغ '+CUR[cur].n;$('amtU').textContent=cur;
+ $('out').innerHTML=Object.keys(CUR).filter(c=>c!==cur).map(c=>'<div class="card '+c+'"><div class="coin">'+CUR[c].s+'</div><div class="t"><p class="nm">'+CUR[c].n+'</p><p class="v" id="v-'+c+'">0</p></div></div>').join('');
+ calc();
+}
+function calc(){
+ const R={USD:1,LYD:parse(rate.value),CFA:parse(rcfa.value)};
+ const usd=R[cur]>0?parse(amt.value)/R[cur]:0;
+ for(const c in CUR){const el=$('v-'+c);if(el)el.innerHTML=fmt(usd*R[c],CUR[c].d)+'<small>'+c+'</small>'}
+ $('cross').innerHTML=R.LYD>0&&R.CFA>0?'1 دينار = <b class="n">'+fmt(R.CFA/R.LYD,0)+'</b> سيفا':'اكتب أسعار الصرف تحت';
+}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c===cur)return;cur=b.dataset.c;set(K.cur,cur);build();amt.focus()});
+amt.addEventListener('input',calc);
+rate.addEventListener('input',()=>{mode='manual';set(K.mode,mode);mark();set(K.LYD,rate.value);calc()});
+rcfa.addEventListener('input',()=>{set(K.CFA,rcfa.value);calc()});
+const use=(v,m)=>{mode=m;set(K.mode,m);mark();rate.value=v;rcfa.value=REF.CFA;set(K.LYD,rate.value);set(K.CFA,rcfa.value);calc()};
+$('useRef').addEventListener('click',()=>use(REF.LYD,'cash'));$('useChq').addEventListener('click',()=>use(REF.CHQ,'chq'));
+for(const i of [amt,rate,rcfa])i.addEventListener('focus',()=>i.select());
+mark();build();
+}
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
