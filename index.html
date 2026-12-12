@@ -14,7 +14,7 @@
 
 <title>حاسبة العملات</title>
 <meta name="claude:search" content="A simple Arabic currency calculator for US dollars, Libyan dinars and CFA francs, styled like a modern banking app. The user picks a currency on a deep green header, types an amount, and sees it in the other two currencies on white cards with coloured coin badges. Exchange rates are editable and remembered, with a dated market reference rate updated daily, cash and cheque buttons, up or down arrows showing the change since the previous update, and a link to check the latest rate. Also known as a USD, LYD and XOF converter.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef5f1,#06110b);--card:light-dark(#fff,#0f1f17);--ink:light-dark(#0b1510,#eef7f1);--muted:light-dark(#5b6b63,#9fb8ab);--line:light-dark(#dfeae4,#1e3328);--g1:#004d33;--g2:#00875a;--lime:#c6f36b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -115,9 +115,10 @@ const fmt=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFracti
 let mode=get(K.mode,'cash');
 rate.value=mode==='cash'?REF.LYD:mode==='chq'?REF.CHQ:get(K.LYD,String(REF.LYD));rcfa.value=get(K.CFA,String(REF.CFA));
 const mark=()=>{$('useRef').setAttribute('aria-pressed',mode==='cash');$('useChq').setAttribute('aria-pressed',mode==='chq')};
-{const d=new Date(REF.t);$('refT').textContent='السوق الموازي من قناة dollar_ly · '+d.toLocaleDateString('ar-LY',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Tripoli'})+' '+d.toLocaleTimeString('ar-LY',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Tripoli'});$('vCash').textContent=fmt(REF.LYD,2);$('vChq').textContent=fmt(REF.CHQ,2);
+function showRef(){const d=new Date(REF.t);$('refT').textContent='السوق الموازي من قناة dollar_ly · '+d.toLocaleDateString('ar-LY',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Tripoli'})+' '+d.toLocaleTimeString('ar-LY',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Tripoli'});$('vCash').textContent=fmt(REF.LYD,2);$('vChq').textContent=fmt(REF.CHQ,2);
  const tz={timeZone:'Africa/Tripoli'},trend=(id,now,old)=>{const el=$(id),d=Math.round((now-old)*100)/100;el.className=d>0?'up':d<0?'dn':'eq';el.textContent=d>0?'▲ طلع '+fmt(d,2):d<0?'▼ نزل '+fmt(-d,2):'● ثابت'};
  if(REF.P){trend('dCash',REF.LYD,REF.P.LYD);trend('dChq',REF.CHQ,REF.P.CHQ);const p=new Date(REF.P.t);$('since').textContent='مقارنة بالتحديث اللي قبله: '+p.toLocaleDateString('ar-LY',{...tz,weekday:'long'})+' '+p.toLocaleTimeString('ar-LY',{...tz,hour:'numeric',minute:'2-digit'})}}
+showRef();
 let cur=get(K.cur,'USD');if(!CUR[cur])cur='USD';
 function build(){
  for(const c in CUR)$('c-'+c).setAttribute('aria-pressed',c===cur);
@@ -139,6 +140,14 @@ const use=(v,m)=>{mode=m;set(K.mode,m);mark();rate.value=v;rcfa.value=REF.CFA;se
 $('useRef').addEventListener('click',()=>use(REF.LYD,'cash'));$('useChq').addEventListener('click',()=>use(REF.CHQ,'chq'));
 for(const i of [amt,rate,rcfa])i.addEventListener('focus',()=>i.select());
 mark();build();
+const refresh=()=>fetch('./?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+ const m=t.match(/const REF=(\{.*\});/);if(!m)return;
+ const n=JSON.parse(m[1].replace(/'/g,'"').replace(/([{,])(\w+):/g,'$1"$2":'));
+ if(!n.t||!(n.LYD>0)||!(n.t>REF.t))return;
+ Object.assign(REF,n);if(!n.P)delete REF.P;showRef();
+ if(mode==='cash'||mode==='chq')rate.value=mode==='cash'?REF.LYD:REF.CHQ;calc();
+}).catch(()=>{});
+refresh();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 }
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
