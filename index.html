@@ -73,6 +73,9 @@ main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
 .add input{width:100%;font:500 16px "IBM Plex Sans Arabic",system-ui,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .add input:focus{outline:none;border-color:var(--g2)}
 #lQty{font-family:"Space Grotesk",system-ui,sans-serif;text-align:center;font-size:18px}
+.auto{margin:0;padding:10px 12px;border-radius:12px;background:light-dark(#e6f6ee,#12291d);font-size:14px;color:var(--muted)}
+.auto.ok{color:var(--g2);font-weight:600}
+.it.cur{background:light-dark(#f0faf4,#122a1e);margin:0 -10px;padding-inline:10px;border-radius:12px}
 .pri{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--g2);color:#fff;font:700 17px "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer}
 .pri:active{transform:scale(.98)}
 .log{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:22px;box-shadow:0 1px 0 var(--line)}
@@ -161,7 +164,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
     <div><label for="lName">اسم الحاجة (اختياري)</label><input id="lName" type="text" autocomplete="off" placeholder="مثلاً: سماعة"></div>
     <div><label for="lQty">الكمية</label><input id="lQty" type="text" inputmode="numeric" value="1" autocomplete="off"></div>
    </div>
-   <button type="button" id="lAdd" class="pri">أضف للسجل</button>
+   <p class="auto" id="lStat">اكتب سعر الحاجة فوق، وتتزاد للسجل بروحها.</p>
   </section>
   <section class="log" id="logBox">
    <div class="lh"><h2>السجل</h2><span id="lCount"></span></div>
@@ -241,7 +244,7 @@ function price(){
 $('pType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pType=b.dataset.t;set(P.t,pType);pVal.value=pType==='pct'?'20':'10';set(P.v,pVal.value);price()});
 $('pRound').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pRound=b.dataset.r;set(P.r,pRound);price()});
 pVal.addEventListener('input',()=>{set(P.v,pVal.value);price()});cost.addEventListener('input',()=>{set(P.c,cost.value);price()});
-[cost,pVal,$('lName'),$('lQty')].forEach(selAll);
+[cost,pVal,$('lQty')].forEach(selAll);
 function route(){const pr=location.hash==='#price';$('convTop').hidden=pr;$('convMain').hidden=pr;$('priceTop').hidden=!pr;$('priceMain').hidden=!pr;
  $('t-conv').toggleAttribute('aria-current',!pr);$('t-price').toggleAttribute('aria-current',pr);
  if(pr)$('t-price').setAttribute('aria-current','page');else $('t-conv').setAttribute('aria-current','page');
@@ -255,15 +258,25 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let undoItem=null,undoTimer=0;
 function renderLog(){
  $('lCount').textContent=log.length?log.reduce((a,x)=>a+x.qty,0)+' قطعة':'';
- $('lList').innerHTML=log.length?log.map((x,i)=>'<div class="it"><div><b>'+esc(x.name||'حاجة '+(i+1))+'</b><small>'+x.qty+' × '+fmt(x.sell,2)+' د.ل · '+fmt(x.usd,2)+'$</small></div><div class="pz">'+fmt(x.sell*x.qty,2)+'<small>ربح '+fmt((x.sell-x.cost)*x.qty,2)+'</small></div><button type="button" class="del" data-i="'+i+'" aria-label="حذف">×</button></div>').join(''):'<p class="empty">ما فيش حاجات توا. احسب حاجة واضغط "أضف للسجل".</p>';
+ $('lList').innerHTML=log.length?log.map((x,i)=>'<div class="it'+(x.ts===curTs?' cur':'')+'"><div><b>'+esc(x.name||'حاجة '+(i+1))+'</b><small>'+x.qty+' × '+fmt(x.sell,2)+' د.ل · '+fmt(x.usd,2)+'$</small></div><div class="pz">'+fmt(x.sell*x.qty,2)+'<small>ربح '+fmt((x.sell-x.cost)*x.qty,2)+'</small></div><button type="button" class="del" data-i="'+i+'" aria-label="حذف">×</button></div>').join(''):'<p class="empty">ما فيش حاجات توا. اكتب سعر حاجة فوق وتتزاد هنا بروحها.</p>';
  const T=log.reduce((a,x)=>({usd:a.usd+x.usd*x.qty,cost:a.cost+x.cost*x.qty,sell:a.sell+x.sell*x.qty}),{usd:0,cost:0,sell:0});
  $('lTot').innerHTML=log.length?'<div><span>مجموع التكلفة</span><span class="n">'+fmt(T.cost,2)+' د.ل ('+fmt(T.usd,2)+'$)</span></div><div class="gain"><span>مجموع الربح</span><span class="n">'+fmt(T.sell-T.cost,2)+' د.ل</span></div><div class="big"><span>مجموع البيع</span><span class="n">'+fmt(T.sell,2)+' د.ل</span></div>':'';
  $('lShare').hidden=$('lClear').hidden=!log.length;
 }
-$('lAdd').addEventListener('click',()=>{if(!last||!(last.sell>0))return;const q=Math.max(1,Math.round(parse($('lQty').value))||1);
- log.unshift({name:$('lName').value.trim().slice(0,60),qty:q,usd:last.usd,rate:last.rate,cost:last.cost,sell:last.sell,ts:Date.now()});saveLog();renderLog();
- $('lName').value='';$('lQty').value='1';const b=$('lAdd');b.textContent='تمت الإضافة ✓';setTimeout(()=>b.textContent='أضف للسجل',1200)});
-$('lList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const i=+b.dataset.i;undoItem={i,x:log[i]};log.splice(i,1);saveLog();renderLog();
+let curTs=null,deb=0;
+const qtyOf=()=>Math.max(1,Math.round(parse($('lQty').value))||1);
+function autoSave(){clearTimeout(deb);deb=0;if(!last||!(last.sell>0)||!(last.usd>0))return;
+ const it={name:$('lName').value.trim().slice(0,60),qty:qtyOf(),usd:last.usd,rate:last.rate,cost:last.cost,sell:last.sell};
+ let i=curTs?log.findIndex(x=>x.ts===curTs):-1;
+ if(i<0){curTs=Date.now();log.unshift({...it,ts:curTs})}else Object.assign(log[i],it);
+ saveLog();renderLog();const st=$('lStat');st.textContent='✓ محفوظة في السجل. الاسم والكمية يتعدلوا عليها.';st.className='auto ok'}
+const later=()=>{clearTimeout(deb);deb=setTimeout(autoSave,1200)};
+cost.addEventListener('focus',()=>{if(curTs){curTs=null;$('lName').value='';$('lQty').value='1';const st=$('lStat');st.textContent='اكتب سعر الحاجة الجديدة، وتتزاد للسجل بروحها.';st.className='auto';renderLog()}});
+cost.addEventListener('input',later);cost.addEventListener('blur',()=>{if(deb)autoSave()});
+const upd=()=>{if(curTs)later()};
+$('lName').addEventListener('input',upd);$('lQty').addEventListener('input',upd);pVal.addEventListener('input',upd);
+$('pType').addEventListener('click',upd);$('pRound').addEventListener('click',upd);
+$('lList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const i=+b.dataset.i;if(log[i].ts===curTs)curTs=null;undoItem={i,x:log[i]};log.splice(i,1);saveLog();renderLog();
  $('undoT').textContent='انحذفت '+(undoItem.x.name||'الحاجة');$('undo').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undo').hidden=true;undoItem=null},6000)});
 $('undoB').addEventListener('click',()=>{if(Array.isArray(undoItem)){log=undoItem}else if(undoItem){log.splice(undoItem.i,0,undoItem.x)}undoItem=null;saveLog();renderLog();$('undo').hidden=true});
 let clearArm=0;$('lClear').addEventListener('click',()=>{const b=$('lClear');if(!clearArm){clearArm=1;b.textContent='متأكد؟ اضغط مرة ثانية';b.className='warn';setTimeout(()=>{clearArm=0;b.textContent='مسح الكل';b.className='ghost'},3000);return}
