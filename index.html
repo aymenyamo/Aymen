@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-o
 .lbl{font-size:15px;opacity:.85;margin:0 0 4px}
 .amt{display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(255,255,255,.35);padding-bottom:6px}
 .amt:focus-within{border-color:var(--lime)}
-#amt{flex:1;width:100%;font:700 clamp(40px,12vw,58px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;background:transparent;border:0;color:#fff;padding:4px 0;outline:none}
+.amt input{flex:1;width:100%;font:700 clamp(40px,12vw,58px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;background:transparent;border:0;color:#fff;padding:4px 0;outline:none}
 .code{font:600 15px "Space Grotesk",system-ui,sans-serif;background:var(--lime);color:var(--g1);padding:4px 10px;border-radius:999px}
 main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
 .card{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:12px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,60,35,.35)}
@@ -48,6 +48,26 @@ main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
 .nm{color:var(--muted);font-size:15px}
 .v{font:700 clamp(28px,8vw,40px)/1.15 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:right;overflow-wrap:anywhere}
 .v small{font-size:.45em;color:var(--muted);margin-left:.3em;font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:-6px 0 16px;border-bottom:1px solid rgba(255,255,255,.2)}
+.tabs a{color:#fff;opacity:.75;text-decoration:none;text-align:center;font-weight:600;padding:10px 0 12px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{opacity:1;border-color:var(--lime)}
+.tabs a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.pr{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+.pr label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;border:1.5px solid var(--line)}
+.seg2.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg2 button{font:600 14px "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer;padding:0 4px}
+.seg2 button[aria-pressed=true]{background:var(--g2);color:#fff}
+.sell{background:linear-gradient(160deg,var(--g2),var(--g1));color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:12px}
+.sell p{margin:0}.sell .o{font:700 clamp(40px,12vw,56px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:right}
+.sell .fx{opacity:.85;font-size:14px;margin-top:4px}
+.sell .o small{font-size:.42em;margin-left:.3em;opacity:.85}
+.bd{background:var(--card);border-radius:20px;padding:6px 18px;margin-bottom:22px;box-shadow:0 1px 0 var(--line)}
+.bd div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.bd div:last-child{border:0;font-weight:700}
+.bd span:first-child{color:var(--muted)}.bd div:last-child span:first-child{color:var(--ink)}
+@media(max-width:380px){.pg{grid-template-columns:minmax(0,1fr)}}
 .x{display:flex;justify-content:center;margin:6px 0 22px}
 .x span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--muted)}
 .x b{color:var(--ink)}
@@ -78,7 +98,9 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 </head>
 <body>
 <header class="top"><div class="in">
- <div class="head"><h1>حاسبة العملات</h1><span>دولار · دينار · سيفا</span></div>
+ <div class="head"><h1>حاسبة العملات</h1><span id="sub">دولار · دينار · سيفا</span></div>
+ <nav class="tabs" id="tabs"><a href="#" id="t-conv">تحويل</a><a href="#price" id="t-price">تسعير</a></nav>
+ <div id="convTop">
  <div class="seg" id="seg">
   <button type="button" id="c-USD" data-c="USD">دولار</button>
   <button type="button" id="c-LYD" data-c="LYD">دينار</button>
@@ -86,10 +108,29 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
  </div>
  <label class="lbl" for="amt" id="amtLbl">المبلغ</label>
  <div class="amt"><input id="amt" type="text" inputmode="decimal" value="100" autocomplete="off"><span class="code" id="amtU">USD</span></div>
+ </div>
+ <div id="priceTop" hidden>
+ <label class="lbl" for="cost">سعر الحاجة بالدولار</label>
+ <div class="amt"><input id="cost" type="text" inputmode="decimal" value="10" autocomplete="off"><span class="code">USD</span></div>
+ </div>
 </div></header>
 <main>
+ <div id="convMain">
  <div id="out" aria-live="polite"></div>
  <div class="x"><span id="cross"></span></div>
+ </div>
+ <div id="priceMain" hidden>
+  <section class="pr">
+   <div class="pg">
+    <div><label for="pVal">المكسب</label><div class="f"><input id="pVal" type="text" inputmode="decimal" autocomplete="off"><span id="pU">%</span></div></div>
+    <div><label>نوع المكسب</label><div class="seg2" id="pType"><button type="button" data-t="pct">نسبة %</button><button type="button" data-t="fix">مبلغ د.ل</button></div></div>
+   </div>
+   <label>تقريب سعر البيع</label>
+   <div class="seg2 r4" id="pRound"><button type="button" data-r="0">بدون</button><button type="button" data-r="0.5">½ دينار</button><button type="button" data-r="1">1 دينار</button><button type="button" data-r="5">5 دينار</button></div>
+  </section>
+  <div class="sell" aria-live="polite"><p>سعر البيع</p><p class="o" id="sellV">0</p><p class="fx" id="fx"></p></div>
+  <section class="bd" id="bd"></section>
+ </div>
  <section class="rates">
   <h2>أسعار الصرف</h2>
   <div class="rg">
@@ -106,7 +147,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 <script>
 {
 const $=id=>document.getElementById(id),amt=$('amt'),rate=$('rate'),rcfa=$('rcfa');
-const REF={t:'2026-12-12T12:16:20Z',LYD:11.56,CHQ:11.94,CFA:607.22,P:{t:'2026-12-10T19:51:00Z',LYD:11.57,CHQ:11.94}};
+const REF={t:'2026-12-13T18:46:15Z',LYD:11.77,CHQ:12.05,CFA:607.22,P:{t:'2026-12-12T12:16:20Z',LYD:11.56,CHQ:11.94}};
 const K={mode:'calc.mode.v1',LYD:'usdlyd.rate.v1',CFA:'usdcfa.rate.v1',cur:'calc.cur.v1'};
 const CUR={USD:{n:'بالدولار الأمريكي',s:'$',d:2},LYD:{n:'بالدينار الليبي',s:'ل.د',d:2},CFA:{n:'بالفرنك سيفا',s:'CFA',d:0}};
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -140,6 +181,31 @@ const use=(v,m)=>{mode=m;set(K.mode,m);mark();rate.value=v;rcfa.value=REF.CFA;se
 $('useRef').addEventListener('click',()=>use(REF.LYD,'cash'));$('useChq').addEventListener('click',()=>use(REF.CHQ,'chq'));
 for(const i of [amt,rate,rcfa])i.addEventListener('focus',()=>i.select());
 mark();build();
+const P={t:'calc.ptype.v1',v:'calc.pval.v1',r:'calc.pround.v1',c:'calc.pcost.v1'},cost=$('cost'),pVal=$('pVal');
+let pType=get(P.t,'pct'),pRound=get(P.r,'0');pVal.value=get(P.v,'20');cost.value=get(P.c,'10');
+function price(){
+ for(const b of $('pType').children)b.setAttribute('aria-pressed',b.dataset.t===pType);
+ for(const b of $('pRound').children)b.setAttribute('aria-pressed',b.dataset.r===pRound);
+ $('pU').textContent=pType==='pct'?'%':'LYD';
+ const r=parse(rate.value),c=parse(cost.value)*r,v=parse(pVal.value),gain=pType==='pct'?c*v/100:v,step=parseFloat(pRound);
+ let sell=c+gain;if(step>0&&sell>0)sell=Math.ceil(sell/step-1e-9)*step;
+ $('sellV').innerHTML=fmt(sell,2)+'<small>LYD</small>';$('fx').textContent='على سعر الدولار '+fmt(r,2)+' دينار';
+ const rows=[['التكلفة بالدينار',c],['المكسب'+(pType==='pct'?' ('+fmt(v,v%1?1:0)+'%)':''),gain]];
+ if(step>0)rows.push(['التقريب',sell-c-gain]);
+ rows.push(['ربحك الصافي',sell-c]);
+ $('bd').innerHTML=rows.map(([a,b])=>'<div><span>'+a+'</span><span class="n">'+fmt(b,2)+' د.ل</span></div>').join('');
+}
+$('pType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pType=b.dataset.t;set(P.t,pType);pVal.value=pType==='pct'?'20':'10';set(P.v,pVal.value);price()});
+$('pRound').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pRound=b.dataset.r;set(P.r,pRound);price()});
+pVal.addEventListener('input',()=>{set(P.v,pVal.value);price()});cost.addEventListener('input',()=>{set(P.c,cost.value);price()});
+for(const i of [cost,pVal])i.addEventListener('focus',()=>i.select());
+function route(){const pr=location.hash==='#price';$('convTop').hidden=pr;$('convMain').hidden=pr;$('priceTop').hidden=!pr;$('priceMain').hidden=!pr;
+ $('t-conv').toggleAttribute('aria-current',!pr);$('t-price').toggleAttribute('aria-current',pr);
+ if(pr)$('t-price').setAttribute('aria-current','page');else $('t-conv').setAttribute('aria-current','page');
+ $('sub').textContent=pr?'سعر البيع بالدينار':'دولار · دينار · سيفا';price()}
+$('t-conv').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname);route()});
+window.addEventListener('hashchange',route);route();
+const _calc=calc;calc=function(){_calc();price()};
 const refresh=()=>fetch('./?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
  const m=t.match(/const REF=(\{.*\});/);if(!m)return;
  const n=JSON.parse(m[1].replace(/'/g,'"').replace(/([{,])(\w+):/g,'$1"$2":'));
