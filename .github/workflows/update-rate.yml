@@ -1,7 +1,7 @@
 name: Update dollar rate
 on:
   schedule:
-    - cron: "53 10 * * *"   # 12:53 Libya time (UTC+2)
+    - cron: "7,37 * * * *"   # every 30 minutes
   workflow_dispatch:
 permissions:
   contents: write
