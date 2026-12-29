@@ -36,4 +36,12 @@ new = f"const REF={{t:'{t}',LYD:{cash},CHQ:{chq},CFA:{CFA}{prev}}};"
 if new == old:
     print("unchanged"); sys.exit(0)
 open(PAGE, "w", encoding="utf8").write(src.replace(old, new, 1))
+# keep a rate history for the chart (last 1000 posts)
+import json, os
+H = "history.json"
+hist = json.load(open(H, encoding="utf8")) if os.path.exists(H) else []
+if not hist or hist[-1][0] != t:
+    hist.append([t, cash, chq])
+    hist = sorted({x[0]: x for x in hist}.values())[-1000:]
+    json.dump(hist, open(H, "w", encoding="utf8"), separators=(",", ":"))
 print(new)

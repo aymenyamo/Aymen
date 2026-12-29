@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#00875a">
+<meta name="theme-color" content="#00754e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,221 +11,295 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-
 <title>حاسبة العملات</title>
-<meta name="claude:search" content="A simple Arabic currency calculator for US dollars, Libyan dinars and CFA francs, styled like a modern banking app. The user picks a currency on a deep green header, types an amount, and sees it in the other two currencies on white cards with coloured coin badges. Exchange rates are editable and remembered, with a dated market reference rate updated daily, cash and cheque buttons, up or down arrows showing the change since the previous update, and a link to check the latest rate. Also known as a USD, LYD and XOF converter.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef5f1,#06110b);--card:light-dark(#fff,#0f1f17);--ink:light-dark(#0b1510,#eef7f1);--muted:light-dark(#5b6b63,#9fb8ab);--line:light-dark(#dfeae4,#1e3328);--g1:#004d33;--g2:#00875a;--lime:#c6f36b}
+:root{color-scheme:light dark;--bg:light-dark(#edf4f0,#050f0a);--card:light-dark(#fff,#0d1c15);--soft:light-dark(#e4f3eb,#11271c);--ink:light-dark(#0a140f,#ecf6f0);--muted:light-dark(#5a6a62,#98b3a5);--line:light-dark(#dde9e2,#1b3125);--g1:#003d29;--g2:#00754e;--g3:#00a36b;--lime:#c6f36b;--up:light-dark(#c2410c,#fb923c);--dn:light-dark(#047857,#34d399);--sh:0 1px 0 var(--line),0 12px 32px -20px rgba(0,50,30,.45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
-.n{font-family:"Space Grotesk",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
-.top{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--g2),var(--g1));color:#fff;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 34px;border-radius:0 0 32px 32px}
-.top::before,.top::after{content:"";position:absolute;pointer-events:none;border-radius:50%;border:28px solid rgba(255,255,255,.06)}
-.top::before{width:260px;height:260px;left:-90px;top:-110px}
-.top::after{width:180px;height:180px;left:40px;bottom:-120px;border-color:rgba(198,243,107,.12)}
-.in{position:relative;z-index:1;max-width:520px;margin:0 auto}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:0;font-weight:700}
-.head span{font-size:14px;opacity:.8}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-bottom:18px}
-.seg button{font:600 16px "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:44px;border:0;border-radius:11px;background:transparent;color:#fff;cursor:pointer;opacity:.85}
-.seg button[aria-pressed=true]{background:#fff;color:var(--g1);opacity:1;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-.lbl{font-size:15px;opacity:.85;margin:0 0 4px}
-.amt{display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(255,255,255,.35);padding-bottom:6px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+button{font-family:inherit;color:inherit}
+.n{font-family:"Space Grotesk",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+/* header */
+.top{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0,var(--g3) 0,var(--g2) 45%,var(--g1) 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 30px;border-radius:0 0 30px 30px}
+.top::before,.top::after{content:"";position:absolute;pointer-events:none;border-radius:50%}
+.top::before{width:300px;height:300px;left:-120px;top:-150px;border:34px solid rgba(255,255,255,.05)}
+.top::after{width:200px;height:200px;left:30px;bottom:-140px;border:26px solid rgba(198,243,107,.09)}
+.in{position:relative;z-index:1;max-width:560px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(22px,5.5vw,28px);line-height:1.1;margin:0;font-weight:700}
+.pill{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 6px 4px 12px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.14);text-decoration:none;color:#fff;font-size:14px;white-space:nowrap}
+.pill b{font:700 17px "Space Grotesk",sans-serif}
+.pill i{font-style:normal;font:600 12px "Space Grotesk",sans-serif;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.14)}
+.pill i.up{color:#ffcfb3}.pill i.dn{color:var(--lime)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.2);padding:4px;border-radius:15px;margin-bottom:18px}
+.seg button{font-weight:600;font-size:16px;min-height:44px;border:0;border-radius:11px;background:transparent;color:#fff;cursor:pointer;opacity:.8;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:#fff;color:var(--g1);opacity:1;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.lbl{display:block;font-size:15px;opacity:.85;margin:0 0 2px}
+.amt{display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(255,255,255,.3);padding-bottom:6px;cursor:text}
 .amt:focus-within{border-color:var(--lime)}
-.amt input{flex:1;width:100%;font:700 clamp(40px,12vw,58px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;background:transparent;border:0;color:#fff;padding:4px 0;outline:none}
-.code{font:600 15px "Space Grotesk",system-ui,sans-serif;background:var(--lime);color:var(--g1);padding:4px 10px;border-radius:999px}
-main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
-.card{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:12px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,60,35,.35)}
-.coin{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px "Space Grotesk","IBM Plex Sans Arabic",sans-serif;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.25)}
-.USD .coin{background:light-dark(#1d2a24,#3a4a42)}.LYD .coin{background:#00875a}.CFA .coin{background:#2563c9}
-.card .t{flex:1}
-.card p{margin:0}
+.amt input{flex:1;width:100%;font:700 clamp(42px,13vw,62px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;background:transparent;border:0;color:#fff;padding:4px 0;outline:none;caret-color:var(--lime)}
+.amt input::placeholder{color:rgba(255,255,255,.35)}
+.code{flex:none;font:700 14px "Space Grotesk",sans-serif;background:var(--lime);color:var(--g1);padding:5px 11px;border-radius:999px}
+.clr{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.chips{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:600 15px "Space Grotesk",sans-serif;cursor:pointer}
+.chips button:active{background:rgba(255,255,255,.2)}
+
+/* layout */
+main{max-width:560px;margin:0 auto;padding:16px 16px 24px}
+.box{background:var(--card);border-radius:22px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--sh)}
+h2{font-size:17px;margin:0 0 12px;font-weight:700}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hd span{color:var(--muted);font-size:14px}
+label.k{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.f{position:relative}
+.f input,.tx{width:100%;font:600 20px/1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;padding:13px 54px 13px 12px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink)}
+.tx{font:500 16px "IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl;text-align:right;padding:12px}
+.f input:focus,.tx:focus{border-color:var(--g2);outline:none}
+.f span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 13px "Space Grotesk",sans-serif;color:var(--muted);pointer-events:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.sg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:13px;border:1.5px solid var(--line)}
+.sg button{font-weight:600;font-size:14px;min-height:40px;border:0;border-radius:9px;background:transparent;cursor:pointer;padding:0 4px}
+.sg button[aria-pressed=true]{background:var(--g2);color:#fff}
+
+/* converter */
+.card{display:flex;align-items:center;gap:14px}
+.coin{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px "Space Grotesk","IBM Plex Sans Arabic",sans-serif;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.28)}
+.USD .coin{background:light-dark(#1d2a24,#3a4a42)}.LYD .coin{background:var(--g2)}.CFA .coin{background:#2563c9}
+.card .t{flex:1}.card p{margin:0}
 .nm{color:var(--muted);font-size:15px}
-.v{font:700 clamp(28px,8vw,40px)/1.15 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:right;overflow-wrap:anywhere}
-.v small{font-size:.45em;color:var(--muted);margin-left:.3em;font-weight:600}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:-6px 0 16px;border-bottom:1px solid rgba(255,255,255,.2)}
-.tabs a{color:#fff;opacity:.75;text-decoration:none;text-align:center;font-weight:600;padding:10px 0 12px;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs a[aria-current=page]{opacity:1;border-color:var(--lime)}
-.tabs a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-.pr{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
-.pr label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
-.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
-.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;border:1.5px solid var(--line)}
-.seg2.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.seg2 button{font:600 14px "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer;padding:0 4px}
-.seg2 button[aria-pressed=true]{background:var(--g2);color:#fff}
-.sell{background:linear-gradient(160deg,var(--g2),var(--g1));color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:12px}
-.sell p{margin:0}.sell .o{font:700 clamp(40px,12vw,56px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:right}
-.sell .fx{opacity:.85;font-size:14px;margin-top:4px}
-.sell .o small{font-size:.42em;margin-left:.3em;opacity:.85}
-.bd{background:var(--card);border-radius:20px;padding:6px 18px;margin-bottom:22px;box-shadow:0 1px 0 var(--line)}
-.bd div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.bd div:last-child{border:0;font-weight:700}
-.bd span:first-child{color:var(--muted)}.bd div:last-child span:first-child{color:var(--ink)}
-.add{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
-.add label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
-.ag{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;margin-bottom:12px}
-.add input{width:100%;font:500 16px "IBM Plex Sans Arabic",system-ui,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-.add input:focus{outline:none;border-color:var(--g2)}
-#lQty{font-family:"Space Grotesk",system-ui,sans-serif;text-align:center;font-size:18px}
-.auto{margin:0;padding:10px 12px;border-radius:12px;background:light-dark(#e6f6ee,#12291d);font-size:14px;color:var(--muted)}
+.v{font:700 clamp(30px,8.5vw,42px)/1.15 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.v small{font-size:.42em;color:var(--muted);margin-left:.3em;font-weight:600}
+.cp{flex:none;align-self:center;width:42px;height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--g2);cursor:pointer;display:grid;place-items:center}
+.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--muted)}
+.tag b{color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--g2);color:#fff;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.warn{background:#c2410c}
+.btn:active,.cp:active,.chips button:active{transform:scale(.97)}
+
+/* pricing */
+.sell{background:radial-gradient(120% 120% at 100% 0,var(--g3),var(--g2) 50%,var(--g1));color:#fff;border-radius:22px;padding:18px 20px;margin-bottom:12px;box-shadow:var(--sh)}
+.sell p{margin:0}.sell .o{font:700 clamp(42px,12vw,58px)/1.1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:right}
+.sell .o small{font-size:.4em;margin-left:.3em;opacity:.8}
+.sell .fx{opacity:.85;font-size:14px;margin-top:2px}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.lines div:last-child{border:0;font-weight:700}
+.lines span:first-child{color:var(--muted)}.lines div:last-child span:first-child{color:var(--ink)}
+.lines .gain span:last-child{color:var(--g2)}
+.auto{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;color:var(--muted)}
 .auto.ok{color:var(--g2);font-weight:600}
-.it.cur{background:light-dark(#f0faf4,#122a1e);margin:0 -10px;padding-inline:10px;border-radius:12px}
-.pri{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--g2);color:#fff;font:700 17px "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer}
-.pri:active{transform:scale(.98)}
-.log{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:22px;box-shadow:0 1px 0 var(--line)}
-.lh{display:flex;justify-content:space-between;align-items:baseline}.lh h2{margin:0 0 8px}.lh span{color:var(--muted);font-size:14px}
-.empty{color:var(--muted);text-align:center;padding:18px 0;margin:0}
+.ag{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px}
+.qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);overflow:hidden}
+.qty button{width:32px;height:46px;border:0;background:transparent;font-size:20px;color:var(--g2);cursor:pointer;flex:none}
+.qty input{width:100%;border:0;background:transparent;text-align:center;font:700 18px "Space Grotesk",sans-serif;color:var(--ink);padding:0}
+.qty input:focus{outline:none}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it.cur{background:var(--soft);margin:0 -10px;padding-inline:10px;border-radius:12px}
 .it b{display:block;font-weight:600;overflow-wrap:anywhere}.it small{color:var(--muted);font-size:13px}
 .it .pz{text-align:left;font:700 17px "Space Grotesk",system-ui,sans-serif;direction:ltr}.it .pz small{display:block;font:500 12px "IBM Plex Sans Arabic",sans-serif;color:var(--g2);direction:rtl;text-align:left}
-.del{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
-.del:hover{background:var(--bg)}
+.del{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:20px 8px;margin:0}
 .tot{margin-top:6px}.tot div{display:flex;justify-content:space-between;padding:7px 0}.tot span:first-child{color:var(--muted)}
-.tot .big{font-weight:700;font-size:18px;border-top:2px solid var(--ink);margin-top:4px;padding-top:10px}.tot .big span:first-child{color:var(--ink)}
+.tot .big{font-weight:700;font-size:19px;border-top:2px solid var(--ink);margin-top:4px;padding-top:10px}.tot .big span:first-child{color:var(--ink)}
 .tot .gain span:last-child{color:var(--g2);font-weight:700}
 .la{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.la button{min-height:44px;border-radius:12px;font:600 15px "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer;border:1.5px solid var(--g2);background:var(--g2);color:#fff}
-.la .ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.la .warn{background:#c2410c;border-color:#c2410c;color:#fff}
-.undo{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px}
-.undo[hidden]{display:none}
-.undo button{border:0;background:transparent;color:var(--lime);font:700 15px "IBM Plex Sans Arabic",sans-serif;min-height:36px;cursor:pointer}
-@media(max-width:380px){.pg{grid-template-columns:minmax(0,1fr)}}
-.x{display:flex;justify-content:center;margin:6px 0 22px}
-.x span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--muted)}
-.x b{color:var(--ink)}
-h2{font-size:17px;margin:0 0 12px;font-weight:600}
-.rates{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line)}
-.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.rates label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
-.f{position:relative}
-.f input{width:100%;font:600 20px/1 "Space Grotesk",system-ui,sans-serif;direction:ltr;text-align:left;padding:13px 56px 13px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-.f input:focus{border-color:var(--g2);outline:none}
-.f span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 13px "Space Grotesk",sans-serif;color:var(--muted)}
-.ref{margin-top:14px;padding:12px 14px;border-radius:14px;background:light-dark(#e6f6ee,#12291d)}
-.ref p{margin:0}.rt{font-size:13px;color:var(--muted)}.rv{font-weight:600;font-size:15px}
-.rb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
-.rb button{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 15px "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--g2);color:#fff;cursor:pointer}
-.rb b{font-size:19px}
-.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;font-size:14px;font-weight:600}
-.tr span{display:flex;align-items:center;gap:6px;padding-inline:4px}
-.up{color:light-dark(#c2410c,#fb923c)}.dn{color:light-dark(#047857,#34d399)}.eq{color:var(--muted)}
-.since{margin:2px 0 0;padding-inline:4px;font-size:13px;color:var(--muted)}
-.rb button[aria-pressed=false]{background:transparent;color:var(--g2);box-shadow:inset 0 0 0 1.5px var(--g2)}
-.chk{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
-.chk:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
-.note{font-size:13px;color:var(--muted);margin:12px 0 0}
-@media(max-width:380px){.rg{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){.card{animation:up .35s ease both}.card+.card{animation-delay:.06s}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
+
+/* rates */
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rc{border:0;text-align:right;padding:14px;border-radius:18px;background:var(--bg);cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line)}
+.rc[aria-pressed=true]{background:var(--g2);color:#fff;box-shadow:none}
+.rc span{display:block;font-size:14px;opacity:.8}
+.rc b{display:block;font:700 30px/1.15 "Space Grotesk",sans-serif;direction:ltr;text-align:right}
+.rc i{font-style:normal;font-size:13px;font-weight:600}
+.rc[aria-pressed=true] i{color:#fff!important;opacity:.9}
+.up{color:var(--up)}.dn{color:var(--dn)}.eq{color:var(--muted)}
+.when{margin:10px 2px 0;font-size:13px;color:var(--muted)}
+.chart{position:relative;margin-top:4px}
+.chart svg{display:block;width:100%;height:206px;overflow:visible}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stats div{background:var(--bg);border-radius:12px;padding:8px 10px}
+.stats span{display:block;font-size:12px;color:var(--muted)}.stats b{font:700 17px "Space Grotesk",sans-serif}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+
+/* bottom nav */
+.nav{position:fixed;inset:auto 0 0 0;z-index:5;background:light-dark(rgba(255,255,255,.92),rgba(10,24,17,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;border-radius:14px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+.nav a[aria-current=page]{color:var(--g2);background:var(--soft)}
+.nav svg{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 10px 10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast button{border:0;background:transparent;color:var(--lime);font-weight:700;font-size:15px;min-height:36px;cursor:pointer;padding:0 8px}
+@media(max-width:380px){.g2{grid-template-columns:minmax(0,1fr)}.rc b{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.view>*{animation:up .3s ease both}.view>*:nth-child(2){animation-delay:.04s}.view>*:nth-child(3){animation-delay:.08s}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
- <div class="head"><h1>حاسبة العملات</h1><span id="sub">دولار · دينار · سيفا</span></div>
- <nav class="tabs" id="tabs"><a href="#" id="t-conv">تحويل</a><a href="#price" id="t-price">تسعير</a></nav>
- <div id="convTop">
- <div class="seg" id="seg">
-  <button type="button" id="c-USD" data-c="USD">دولار</button>
-  <button type="button" id="c-LYD" data-c="LYD">دينار</button>
-  <button type="button" id="c-CFA" data-c="CFA">سيفا</button>
+ <div class="bar"><h1 id="ttl">حاسبة العملات</h1><a class="pill" href="#rates" id="pill" aria-label="سعر الدولار اليوم"><span id="pillL">الدولار</span><b id="pillV">—</b><i id="pillD"></i></a></div>
+ <div id="topConv">
+  <div class="seg" id="seg">
+   <button type="button" id="c-USD" data-c="USD">دولار</button>
+   <button type="button" id="c-LYD" data-c="LYD">دينار</button>
+   <button type="button" id="c-CFA" data-c="CFA">سيفا</button>
+  </div>
+  <label class="lbl" for="amt" id="amtLbl">المبلغ</label>
+  <div class="amt"><input id="amt" type="text" inputmode="decimal" value="100" autocomplete="off" placeholder="0"><button type="button" class="clr" id="amtClr" aria-label="مسح">×</button><span class="code" id="amtU">USD</span></div>
+  <div class="chips" id="chips"></div>
  </div>
- <label class="lbl" for="amt" id="amtLbl">المبلغ</label>
- <div class="amt"><input id="amt" type="text" inputmode="decimal" value="100" autocomplete="off"><span class="code" id="amtU">USD</span></div>
+ <div id="topPrice" hidden>
+  <label class="lbl" for="cost">سعر الحاجة بالدولار</label>
+  <div class="amt"><input id="cost" type="text" inputmode="decimal" value="10" autocomplete="off" placeholder="0"><button type="button" class="clr" id="costClr" aria-label="مسح">×</button><span class="code">USD</span></div>
  </div>
- <div id="priceTop" hidden>
- <label class="lbl" for="cost">سعر الحاجة بالدولار</label>
- <div class="amt"><input id="cost" type="text" inputmode="decimal" value="10" autocomplete="off"><span class="code">USD</span></div>
+ <div id="topRates" hidden>
+  <p class="lbl" id="rSub">السوق الموازي · من قناة dollar_ly كل نص ساعة</p>
  </div>
 </div></header>
+
 <main>
- <div id="convMain">
- <div id="out" aria-live="polite"></div>
- <div class="x"><span id="cross"></span></div>
- </div>
- <div id="priceMain" hidden>
-  <section class="pr">
-   <div class="pg">
-    <div><label for="pVal">المكسب</label><div class="f"><input id="pVal" type="text" inputmode="decimal" autocomplete="off"><span id="pU">%</span></div></div>
-    <div><label>نوع المكسب</label><div class="seg2" id="pType"><button type="button" data-t="pct">نسبة %</button><button type="button" data-t="fix">مبلغ د.ل</button></div></div>
+ <section class="view" id="vConv">
+  <div id="out" aria-live="polite"></div>
+  <div class="row"><span class="tag" id="cross"></span><span class="tag" id="onRate"></span></div>
+  <button type="button" class="btn ghost" id="convShare">مشاركة التحويل</button>
+ </section>
+
+ <section class="view" id="vPrice" hidden>
+  <div class="box">
+   <div class="g2" style="margin-bottom:14px">
+    <div><label class="k" for="pVal">المكسب</label><div class="f"><input id="pVal" type="text" inputmode="decimal" autocomplete="off"><span id="pU">%</span></div></div>
+    <div><label class="k">نوع المكسب</label><div class="sg" id="pType"><button type="button" data-t="pct">نسبة %</button><button type="button" data-t="fix">مبلغ د.ل</button></div></div>
    </div>
-   <label>تقريب سعر البيع</label>
-   <div class="seg2 r4" id="pRound"><button type="button" data-r="0">بدون</button><button type="button" data-r="0.5">½ دينار</button><button type="button" data-r="1">1 دينار</button><button type="button" data-r="5">5 دينار</button></div>
-  </section>
+   <label class="k">تقريب سعر البيع</label>
+   <div class="sg" id="pRound"><button type="button" data-r="0">بدون</button><button type="button" data-r="0.5">½</button><button type="button" data-r="1">1</button><button type="button" data-r="5">5</button><button type="button" data-r="10">10</button></div>
+  </div>
   <div class="sell" aria-live="polite"><p>سعر البيع</p><p class="o" id="sellV">0</p><p class="fx" id="fx"></p></div>
-  <section class="bd" id="bd"></section>
-  <section class="add">
+  <div class="box lines" id="bd"></div>
+  <div class="box">
    <div class="ag">
-    <div><label for="lName">اسم الحاجة (اختياري)</label><input id="lName" type="text" autocomplete="off" placeholder="مثلاً: سماعة"></div>
-    <div><label for="lQty">الكمية</label><input id="lQty" type="text" inputmode="numeric" value="1" autocomplete="off"></div>
+    <div><label class="k" for="lName">اسم الحاجة (اختياري)</label><input class="tx" id="lName" type="text" autocomplete="off" placeholder="مثلاً: سماعة"></div>
+    <div><label class="k" for="lQty">الكمية</label><div class="qty"><button type="button" id="qMinus" aria-label="نقص">−</button><input id="lQty" type="text" inputmode="numeric" value="1" autocomplete="off"><button type="button" id="qPlus" aria-label="زيد">+</button></div></div>
    </div>
    <p class="auto" id="lStat">اكتب سعر الحاجة فوق، وتتزاد للسجل بروحها.</p>
-  </section>
-  <section class="log" id="logBox">
-   <div class="lh"><h2>السجل</h2><span id="lCount"></span></div>
+  </div>
+  <div class="box">
+   <div class="hd"><h2>السجل</h2><span id="lCount"></span></div>
    <div id="lList"></div>
    <div class="tot" id="lTot"></div>
-   <div class="la"><button type="button" id="lShare">مشاركة السجل</button><button type="button" id="lClear" class="ghost">مسح الكل</button></div>
-   <p class="undo" id="undo" hidden><span id="undoT"></span><button type="button" id="undoB">تراجع</button></p>
-  </section>
- </div>
- <section class="rates">
-  <h2>أسعار الصرف</h2>
-  <div class="rg">
-   <div><label for="rate">الدولار بالدينار</label><div class="f"><input id="rate" type="text" inputmode="decimal" autocomplete="off"><span>LYD</span></div></div>
-   <div><label for="rcfa">الدولار بالسيفا</label><div class="f"><input id="rcfa" type="text" inputmode="decimal" autocomplete="off"><span>CFA</span></div></div>
+   <div class="la" id="lAct"><button type="button" class="btn" id="lShare">مشاركة السجل</button><button type="button" class="btn ghost" id="lClear">مسح الكل</button></div>
   </div>
-  <div class="ref"><p class="rt" id="refT">سعر السوق الموازي</p>
-   <div class="rb"><button type="button" id="useRef"><span>نقدي</span><b class="n" id="vCash"></b></button><button type="button" id="useChq"><span>صكوك</span><b class="n" id="vChq"></b></button></div>
-   <div class="tr"><span id="dCash"></span><span id="dChq"></span></div><p class="since" id="since"></p></div>
-  <a class="chk" id="chk" href="https://t.me/dollar_ly">تحقق من السعر الآن في القناة ↗</a>
-  <p class="note">السعر يتحدث أوتوماتيكي من القناة كل نص ساعة. لو لقيت سعر أحدث في القناة اكتبه في الخانة. السيفا بسعرها العالمي.</p>
+ </section>
+
+ <section class="view" id="vRates" hidden>
+  <div class="box">
+   <div class="hd"><h2>سعر اليوم</h2><span>اختار اللي تحسب بيه</span></div>
+   <div class="now">
+    <button type="button" class="rc" id="useCash"><span>نقدي</span><b id="vCash">—</b><i id="dCash"></i></button>
+    <button type="button" class="rc" id="useChq"><span>صكوك</span><b id="vChq">—</b><i id="dChq"></i></button>
+   </div>
+   <p class="when" id="when"></p>
+  </div>
+  <div class="box">
+   <div class="hd"><h2>حركة السعر</h2><div class="sg" id="range" style="width:190px"><button type="button" data-d="7">أسبوع</button><button type="button" data-d="30">شهر</button><button type="button" data-d="0">الكل</button></div></div>
+   <div class="chart"><svg id="chart" role="img" aria-label="رسم حركة سعر الدولار"></svg></div>
+   <div class="legend"><span><i style="background:var(--g2)"></i>نقدي</span><span><i style="background:#2563c9"></i>صكوك</span></div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div class="box">
+   <h2>سعرك اليدوي</h2>
+   <div class="g2">
+    <div><label class="k" for="rate">الدولار بالدينار</label><div class="f"><input id="rate" type="text" inputmode="decimal" autocomplete="off"><span>LYD</span></div></div>
+    <div><label class="k" for="rcfa">الدولار بالسيفا</label><div class="f"><input id="rcfa" type="text" inputmode="decimal" autocomplete="off"><span>CFA</span></div></div>
+   </div>
+   <p class="note" id="modeNote"></p>
+   <a class="btn ghost" style="margin-top:12px" href="https://t.me/dollar_ly">تحقق من السعر الآن في القناة ↗</a>
+   <p class="note">السعر يتحدث أوتوماتيكي من قناة dollar_ly كل نص ساعة. السيفا بسعرها العالمي.</p>
+  </div>
  </section>
 </main>
+
+<nav class="nav" aria-label="الأقسام"><div>
+ <a href="#" id="n-conv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>تحويل</a>
+ <a href="#price" id="n-price"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>تسعير</a>
+ <a href="#rates" id="n-rates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>الأسعار</a>
+</div></nav>
+<div class="toast" id="toast" hidden><span id="toastT"></span><button type="button" id="toastB">تراجع</button></div>
+
 <script>
 {
-const $=id=>document.getElementById(id),amt=$('amt'),rate=$('rate'),rcfa=$('rcfa');
-const REF={t:'2026-12-29T10:42:55Z',LYD:11.04,CHQ:11.18,CFA:607.22,P:{t:'2026-12-28T16:50:36Z',LYD:10.97,CHQ:11.15}};
-const K={mode:'calc.mode.v1',LYD:'usdlyd.rate.v1',CFA:'usdcfa.rate.v1',cur:'calc.cur.v1'};
-const CUR={USD:{n:'بالدولار الأمريكي',s:'$',d:2},LYD:{n:'بالدينار الليبي',s:'ل.د',d:2},CFA:{n:'بالفرنك سيفا',s:'CFA',d:0}};
+const $=id=>document.getElementById(id),amt=$('amt'),rate=$('rate'),rcfa=$('rcfa'),cost=$('cost'),pVal=$('pVal');
+const REF={t:'2026-12-29T16:10:01Z',LYD:11.08,CHQ:11.26,CFA:607.22,P:{t:'2026-12-29T10:42:55Z',LYD:11.04,CHQ:11.18}};
+const K={mode:'calc.mode.v1',LYD:'usdlyd.rate.v1',CFA:'usdcfa.rate.v1',cur:'calc.cur.v1',range:'calc.range.v1'};
+const P={t:'calc.ptype.v1',v:'calc.pval.v1',r:'calc.pround.v1',c:'calc.pcost.v1'},LK='calc.log.v1';
+const CUR={USD:{n:'بالدولار الأمريكي',s:'$',d:2,q:[10,50,100,500,1000]},LYD:{n:'بالدينار الليبي',s:'ل.د',d:2,q:[100,500,1000,5000,10000]},CFA:{n:'بالفرنك سيفا',s:'CFA',d:0,q:[5000,10000,50000,100000,500000]}};
+const TZ={timeZone:'Africa/Tripoli'};
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const parse=s=>{s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[^\d.]/g,'');const n=parseFloat(s);return isFinite(n)?n:0};
 const fmt=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('ar-LY',{...TZ,weekday:'long',day:'numeric',month:'long'})+' · '+d.toLocaleTimeString('ar-LY',{...TZ,hour:'numeric',minute:'2-digit'})};
+const delta=(a,b)=>Math.round((a-b)*100)/100;
+const dTxt=d=>d>0?'▲ '+fmt(d,2):d<0?'▼ '+fmt(-d,2):'● ثابت';
+const dCls=d=>d>0?'up':d<0?'dn':'eq';
+
+/* toast with undo */
+let undoFn=null,tT=0;
+const toast=(msg,fn)=>{$('toastT').textContent=msg;undoFn=fn||null;$('toastB').hidden=!fn;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},fn?6000:1800)};
+$('toastB').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true});
+const share=async(txt,btn,label)=>{try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);toast('تم النسخ ✓')}catch(e){if(e&&e.name==='AbortError')return;toast('تعذّر النسخ')}};
+
+/* rates */
 let mode=get(K.mode,'cash');
 rate.value=mode==='cash'?REF.LYD:mode==='chq'?REF.CHQ:get(K.LYD,String(REF.LYD));rcfa.value=get(K.CFA,String(REF.CFA));
-const mark=()=>{$('useRef').setAttribute('aria-pressed',mode==='cash');$('useChq').setAttribute('aria-pressed',mode==='chq')};
-function showRef(){const d=new Date(REF.t);$('refT').textContent='السوق الموازي من قناة dollar_ly · '+d.toLocaleDateString('ar-LY',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Tripoli'})+' '+d.toLocaleTimeString('ar-LY',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Tripoli'});$('vCash').textContent=fmt(REF.LYD,2);$('vChq').textContent=fmt(REF.CHQ,2);
- const tz={timeZone:'Africa/Tripoli'},trend=(id,now,old)=>{const el=$(id),d=Math.round((now-old)*100)/100;el.className=d>0?'up':d<0?'dn':'eq';el.textContent=d>0?'▲ طلع '+fmt(d,2):d<0?'▼ نزل '+fmt(-d,2):'● ثابت'};
- if(REF.P){trend('dCash',REF.LYD,REF.P.LYD);trend('dChq',REF.CHQ,REF.P.CHQ);const p=new Date(REF.P.t);$('since').textContent='مقارنة بالتحديث اللي قبله: '+p.toLocaleDateString('ar-LY',{...tz,weekday:'long'})+' '+p.toLocaleTimeString('ar-LY',{...tz,hour:'numeric',minute:'2-digit'})}}
-showRef();
+function showRef(){
+ $('vCash').textContent=fmt(REF.LYD,2);$('vChq').textContent=fmt(REF.CHQ,2);
+ $('when').textContent='آخر تحديث من قناة dollar_ly: '+when(REF.t);
+ for(const [id,a,b] of [['dCash',REF.LYD,REF.P&&REF.P.LYD],['dChq',REF.CHQ,REF.P&&REF.P.CHQ]]){const el=$(id);if(b==null){el.textContent='';continue}const d=delta(a,b);el.className=dCls(d);el.textContent=dTxt(d)+' على قبل'}
+ markMode();
+}
+function markMode(){
+ $('useCash').setAttribute('aria-pressed',mode==='cash');$('useChq').setAttribute('aria-pressed',mode==='chq');
+ const r=parse(rate.value);$('pillL').textContent=mode==='chq'?'صكوك':mode==='cash'?'نقدي':'سعرك';$('pillV').textContent=fmt(r,2);
+ const pd=$('pillD');if(mode!=='manual'&&REF.P){const d=delta(mode==='chq'?REF.CHQ:REF.LYD,mode==='chq'?REF.P.CHQ:REF.P.LYD);pd.className=dCls(d);pd.textContent=d>0?'▲'+fmt(d,2):d<0?'▼'+fmt(-d,2):'●';pd.hidden=false}else pd.hidden=true;
+ $('modeNote').textContent=mode==='manual'?'تحسب توا بسعرك اليدوي. اضغط نقدي ولا صكوك فوق باش ترجع تتبع القناة.':'الحاسبة تتبع سعر القناة ('+(mode==='chq'?'صكوك':'نقدي')+'). لو كتبت سعر هنا، تحسب بيه هو.';
+}
+const use=m=>{mode=m;set(K.mode,m);rate.value=m==='cash'?REF.LYD:REF.CHQ;set(K.LYD,rate.value);recalc();toast(m==='cash'?'تحسب بسعر النقدي':'تحسب بسعر الصكوك')};
+$('useCash').addEventListener('click',()=>use('cash'));$('useChq').addEventListener('click',()=>use('chq'));
+rate.addEventListener('input',()=>{mode='manual';set(K.mode,mode);set(K.LYD,rate.value);recalc()});
+rcfa.addEventListener('input',()=>{set(K.CFA,rcfa.value);recalc()});
+
+/* converter */
 let cur=get(K.cur,'USD');if(!CUR[cur])cur='USD';
+const R=()=>({USD:1,LYD:parse(rate.value),CFA:parse(rcfa.value)});
 function build(){
  for(const c in CUR)$('c-'+c).setAttribute('aria-pressed',c===cur);
  $('amtLbl').textContent='المبلغ '+CUR[cur].n;$('amtU').textContent=cur;
- $('out').innerHTML=Object.keys(CUR).filter(c=>c!==cur).map(c=>'<div class="card '+c+'"><div class="coin">'+CUR[c].s+'</div><div class="t"><p class="nm">'+CUR[c].n+'</p><p class="v" id="v-'+c+'">0</p></div></div>').join('');
- calc();
+ $('chips').innerHTML=CUR[cur].q.map(v=>'<button type="button" data-v="'+v+'">'+v.toLocaleString('en-US')+'</button>').join('');
+ $('out').innerHTML=Object.keys(CUR).filter(c=>c!==cur).map(c=>'<div class="box card '+c+'"><div class="coin">'+CUR[c].s+'</div><div class="t"><p class="nm">'+CUR[c].n+'</p><p class="v" id="v-'+c+'">0</p></div><button type="button" class="cp" data-c="'+c+'" aria-label="نسخ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button></div>').join('');
+ conv();
 }
-function calc(){
- const R={USD:1,LYD:parse(rate.value),CFA:parse(rcfa.value)};
- const usd=R[cur]>0?parse(amt.value)/R[cur]:0;
- for(const c in CUR){const el=$('v-'+c);if(el)el.innerHTML=fmt(usd*R[c],CUR[c].d)+'<small>'+c+'</small>'}
- $('cross').innerHTML=R.LYD>0&&R.CFA>0?'1 دينار = <b class="n">'+fmt(R.CFA/R.LYD,0)+'</b> سيفا':'اكتب أسعار الصرف تحت';
+let lastConv={};
+function conv(){
+ const r=R(),usd=r[cur]>0?parse(amt.value)/r[cur]:0;lastConv={};
+ for(const c in CUR){const el=$('v-'+c);if(!el)continue;const v=usd*r[c];lastConv[c]=v;el.innerHTML=fmt(v,CUR[c].d)+'<small>'+c+'</small>'}
+ $('cross').innerHTML=r.LYD>0&&r.CFA>0?'1 دينار = <b class="n">'+fmt(r.CFA/r.LYD,0)+'</b> سيفا':'اكتب أسعار الصرف';
+ $('onRate').innerHTML='الدولار = <b class="n">'+fmt(r.LYD,2)+'</b> د.ل';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c===cur)return;cur=b.dataset.c;set(K.cur,cur);build();amt.focus()});
-amt.addEventListener('input',calc);
-rate.addEventListener('input',()=>{mode='manual';set(K.mode,mode);mark();set(K.LYD,rate.value);calc()});
-rcfa.addEventListener('input',()=>{set(K.CFA,rcfa.value);calc()});
-const use=(v,m)=>{mode=m;set(K.mode,m);mark();rate.value=v;rcfa.value=REF.CFA;set(K.LYD,rate.value);set(K.CFA,rcfa.value);calc()};
-$('useRef').addEventListener('click',()=>use(REF.LYD,'cash'));$('useChq').addEventListener('click',()=>use(REF.CHQ,'chq'));
-const selAll=i=>i.addEventListener('focus',()=>setTimeout(()=>{try{i.setSelectionRange(0,i.value.length)}catch(e){}},0));
-[amt,rate,rcfa].forEach(selAll);
-mark();build();
-const P={t:'calc.ptype.v1',v:'calc.pval.v1',r:'calc.pround.v1',c:'calc.pcost.v1'},cost=$('cost'),pVal=$('pVal');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amt.value=b.dataset.v;conv()});
+$('out').addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const c=b.dataset.c;const t=fmt(lastConv[c]||0,CUR[c].d);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('تم نسخ '+t)).catch(()=>toast('تعذّر النسخ'))});
+$('convShare').addEventListener('click',()=>{const r=R(),parts=[fmt(parse(amt.value),CUR[cur].d)+' '+cur];for(const c in lastConv)parts.push(fmt(lastConv[c],CUR[c].d)+' '+c);share(parts.join(' = ')+'\nسعر الدولار: '+fmt(r.LYD,2)+' د.ل')});
+amt.addEventListener('input',conv);
+$('amtClr').addEventListener('click',()=>{amt.value='';conv();amt.focus()});
+
+/* pricing */
 let pType=get(P.t,'pct'),pRound=get(P.r,'0');pVal.value=get(P.v,'20');cost.value=get(P.c,'10');
 let last=null;
 function price(){
@@ -235,63 +309,101 @@ function price(){
  const r=parse(rate.value),c=parse(cost.value)*r,v=parse(pVal.value),gain=pType==='pct'?c*v/100:v,step=parseFloat(pRound);
  let sell=c+gain;if(step>0&&sell>0)sell=Math.ceil(sell/step-1e-9)*step;
  $('sellV').innerHTML=fmt(sell,2)+'<small>LYD</small>';$('fx').textContent='على سعر الدولار '+fmt(r,2)+' دينار';
- const rows=[['التكلفة بالدينار',c],['المكسب'+(pType==='pct'?' ('+fmt(v,v%1?1:0)+'%)':''),gain]];
- if(step>0)rows.push(['التقريب',sell-c-gain]);
- rows.push(['ربحك الصافي',sell-c]);
+ const rows=[['التكلفة بالدينار',c,''],['المكسب'+(pType==='pct'?' ('+fmt(v,v%1?1:0)+'%)':''),gain,'']];
+ if(step>0)rows.push(['التقريب لفوق',sell-c-gain,'']);
+ rows.push(['ربحك الصافي',sell-c,'gain']);
  last={usd:parse(cost.value),rate:r,cost:c,sell};
- $('bd').innerHTML=rows.map(([a,b])=>'<div><span>'+a+'</span><span class="n">'+fmt(b,2)+' د.ل</span></div>').join('');
+ $('bd').innerHTML=rows.map(([a,b,k])=>'<div class="'+k+'"><span>'+a+'</span><span class="n">'+fmt(b,2)+' د.ل</span></div>').join('');
 }
-$('pType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pType=b.dataset.t;set(P.t,pType);pVal.value=pType==='pct'?'20':'10';set(P.v,pVal.value);price()});
-$('pRound').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pRound=b.dataset.r;set(P.r,pRound);price()});
-pVal.addEventListener('input',()=>{set(P.v,pVal.value);price()});cost.addEventListener('input',()=>{set(P.c,cost.value);price()});
-[cost,pVal,$('lQty')].forEach(selAll);
-function route(){const pr=location.hash==='#price';$('convTop').hidden=pr;$('convMain').hidden=pr;$('priceTop').hidden=!pr;$('priceMain').hidden=!pr;
- $('t-conv').toggleAttribute('aria-current',!pr);$('t-price').toggleAttribute('aria-current',pr);
- if(pr)$('t-price').setAttribute('aria-current','page');else $('t-conv').setAttribute('aria-current','page');
- $('sub').textContent=pr?'سعر البيع بالدينار':'دولار · دينار · سيفا';price()}
-$('t-conv').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname);route()});
-window.addEventListener('hashchange',route);route();
-const _calc=calc;calc=function(){_calc();price()};
-const LK='calc.log.v1';let log=[];try{log=JSON.parse(localStorage.getItem(LK)||'[]');if(!Array.isArray(log))log=[]}catch(e){log=[]}
+$('pType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===pType)return;pType=b.dataset.t;set(P.t,pType);pVal.value=pType==='pct'?'20':'10';set(P.v,pVal.value);price();upd()});
+$('pRound').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pRound=b.dataset.r;set(P.r,pRound);price();upd()});
+pVal.addEventListener('input',()=>{set(P.v,pVal.value);price();upd()});
+cost.addEventListener('input',()=>{set(P.c,cost.value);price();later()});
+$('costClr').addEventListener('click',()=>{cost.value='';price();cost.focus()});
+
+/* log */
+let log=[];try{log=JSON.parse(localStorage.getItem(LK)||'[]');if(!Array.isArray(log))log=[]}catch(e){log=[]}
 const saveLog=()=>{try{localStorage.setItem(LK,JSON.stringify(log))}catch(e){}};
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let undoItem=null,undoTimer=0;
+let curTs=null,deb=0;
 function renderLog(){
  $('lCount').textContent=log.length?log.reduce((a,x)=>a+x.qty,0)+' قطعة':'';
- $('lList').innerHTML=log.length?log.map((x,i)=>'<div class="it'+(x.ts===curTs?' cur':'')+'"><div><b>'+esc(x.name||'حاجة '+(i+1))+'</b><small>'+x.qty+' × '+fmt(x.sell,2)+' د.ل · '+fmt(x.usd,2)+'$</small></div><div class="pz">'+fmt(x.sell*x.qty,2)+'<small>ربح '+fmt((x.sell-x.cost)*x.qty,2)+'</small></div><button type="button" class="del" data-i="'+i+'" aria-label="حذف">×</button></div>').join(''):'<p class="empty">ما فيش حاجات توا. اكتب سعر حاجة فوق وتتزاد هنا بروحها.</p>';
+ $('lList').innerHTML=log.length?log.map((x,i)=>'<div class="it'+(x.ts===curTs?' cur':'')+'"><div><b>'+esc(x.name||'حاجة '+(log.length-i))+'</b><small>'+x.qty+' × '+fmt(x.sell,2)+' د.ل · '+fmt(x.usd,2)+'$</small></div><div class="pz">'+fmt(x.sell*x.qty,2)+'<small>ربح '+fmt((x.sell-x.cost)*x.qty,2)+'</small></div><button type="button" class="del" data-i="'+i+'" aria-label="حذف">×</button></div>').join(''):'<p class="empty">ما فيش حاجات توا. اكتب سعر حاجة فوق وتتزاد هنا بروحها.</p>';
  const T=log.reduce((a,x)=>({usd:a.usd+x.usd*x.qty,cost:a.cost+x.cost*x.qty,sell:a.sell+x.sell*x.qty}),{usd:0,cost:0,sell:0});
  $('lTot').innerHTML=log.length?'<div><span>مجموع التكلفة</span><span class="n">'+fmt(T.cost,2)+' د.ل ('+fmt(T.usd,2)+'$)</span></div><div class="gain"><span>مجموع الربح</span><span class="n">'+fmt(T.sell-T.cost,2)+' د.ل</span></div><div class="big"><span>مجموع البيع</span><span class="n">'+fmt(T.sell,2)+' د.ل</span></div>':'';
- $('lShare').hidden=$('lClear').hidden=!log.length;
+ $('lAct').hidden=!log.length;
 }
-let curTs=null,deb=0;
 const qtyOf=()=>Math.max(1,Math.round(parse($('lQty').value))||1);
 function autoSave(){clearTimeout(deb);deb=0;if(!last||!(last.sell>0)||!(last.usd>0))return;
  const it={name:$('lName').value.trim().slice(0,60),qty:qtyOf(),usd:last.usd,rate:last.rate,cost:last.cost,sell:last.sell};
- let i=curTs?log.findIndex(x=>x.ts===curTs):-1;
+ const i=curTs?log.findIndex(x=>x.ts===curTs):-1;
  if(i<0){curTs=Date.now();log.unshift({...it,ts:curTs})}else Object.assign(log[i],it);
  saveLog();renderLog();const st=$('lStat');st.textContent='✓ محفوظة في السجل. الاسم والكمية يتعدلوا عليها.';st.className='auto ok'}
-const later=()=>{clearTimeout(deb);deb=setTimeout(autoSave,1200)};
+function later(){clearTimeout(deb);deb=setTimeout(autoSave,1200)}
+function upd(){if(curTs)later()}
 cost.addEventListener('focus',()=>{if(curTs){curTs=null;$('lName').value='';$('lQty').value='1';const st=$('lStat');st.textContent='اكتب سعر الحاجة الجديدة، وتتزاد للسجل بروحها.';st.className='auto';renderLog()}});
-cost.addEventListener('input',later);cost.addEventListener('blur',()=>{if(deb)autoSave()});
-const upd=()=>{if(curTs)later()};
-$('lName').addEventListener('input',upd);$('lQty').addEventListener('input',upd);pVal.addEventListener('input',upd);
-$('pType').addEventListener('click',upd);$('pRound').addEventListener('click',upd);
-$('lList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const i=+b.dataset.i;if(log[i].ts===curTs)curTs=null;undoItem={i,x:log[i]};log.splice(i,1);saveLog();renderLog();
- $('undoT').textContent='انحذفت '+(undoItem.x.name||'الحاجة');$('undo').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undo').hidden=true;undoItem=null},6000)});
-$('undoB').addEventListener('click',()=>{if(Array.isArray(undoItem)){log=undoItem}else if(undoItem){log.splice(undoItem.i,0,undoItem.x)}undoItem=null;saveLog();renderLog();$('undo').hidden=true});
-let clearArm=0;$('lClear').addEventListener('click',()=>{const b=$('lClear');if(!clearArm){clearArm=1;b.textContent='متأكد؟ اضغط مرة ثانية';b.className='warn';setTimeout(()=>{clearArm=0;b.textContent='مسح الكل';b.className='ghost'},3000);return}
- clearArm=0;b.textContent='مسح الكل';b.className='ghost';undoItem=log.slice();log=[];saveLog();renderLog();$('undoT').textContent='انمسح السجل';$('undo').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undo').hidden=true;undoItem=null},6000)});
-$('lShare').addEventListener('click',async()=>{const T=log.reduce((a,x)=>({c:a.c+x.cost*x.qty,s:a.s+x.sell*x.qty}),{c:0,s:0});
- const txt=log.map((x,i)=>(x.name||'حاجة '+(i+1))+': '+x.qty+' × '+fmt(x.sell,2)+' = '+fmt(x.sell*x.qty,2)+' د.ل').join('\n')+'\n—\nالمجموع: '+fmt(T.s,2)+' د.ل';
- const b=$('lShare');try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);b.textContent='تم النسخ ✓'}catch(e){if(e&&e.name==='AbortError')return;b.textContent='تعذّر'}setTimeout(()=>b.textContent='مشاركة السجل',1500)});
-renderLog();
-document.querySelectorAll('.amt').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')r.querySelector('input').focus()}));
+cost.addEventListener('blur',()=>{if(deb)autoSave()});
+$('lName').addEventListener('input',upd);$('lQty').addEventListener('input',upd);
+const step=d=>{$('lQty').value=Math.max(1,qtyOf()+d);upd()};
+$('qMinus').addEventListener('click',()=>step(-1));$('qPlus').addEventListener('click',()=>step(1));
+$('lList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const i=+b.dataset.i,x=log[i];if(x.ts===curTs)curTs=null;log.splice(i,1);saveLog();renderLog();
+ toast('انحذفت '+(x.name||'الحاجة'),()=>{log.splice(i,0,x);saveLog();renderLog()})});
+let clearArm=0;$('lClear').addEventListener('click',()=>{const b=$('lClear');if(!clearArm){clearArm=1;b.textContent='متأكد؟ اضغط مرة ثانية';b.className='btn warn';setTimeout(()=>{clearArm=0;b.textContent='مسح الكل';b.className='btn ghost'},3000);return}
+ clearArm=0;b.textContent='مسح الكل';b.className='btn ghost';const old=log.slice();log=[];curTs=null;saveLog();renderLog();toast('انمسح السجل',()=>{log=old;saveLog();renderLog()})});
+$('lShare').addEventListener('click',()=>{const T=log.reduce((a,x)=>a+x.sell*x.qty,0);
+ share(log.slice().reverse().map((x,i)=>(x.name||'حاجة '+(i+1))+': '+x.qty+' × '+fmt(x.sell,2)+' = '+fmt(x.sell*x.qty,2)+' د.ل').join('\n')+'\n—\nالمجموع: '+fmt(T,2)+' د.ل')});
+
+/* history chart */
+let hist=[],range=get(K.range,'30');
+function chart(){
+ const svg=$('chart'),W=svg.clientWidth||320,H=206,pad={l:8,r:46,t:14,b:34};
+ for(const b of $('range').children)b.setAttribute('aria-pressed',b.dataset.d===range);
+ let pts=hist.slice();const days=+range;if(days){const lim=Date.now()-days*864e5;pts=pts.filter(p=>Date.parse(p[0])>=lim)}
+ if(pts.length<2){svg.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="currentColor" style="font-size:14px;opacity:.6">ما فيش بيانات كافية للفترة هذي</text>';$('stats').innerHTML='';return}
+ const t0=Date.parse(pts[0][0]),t1=Date.parse(pts[pts.length-1][0])||t0+1,all=pts.flatMap(p=>[p[1],p[2]]);
+ let lo=Math.min(...all),hi=Math.max(...all);if(hi-lo<.1){hi+=.05;lo-=.05}
+ const X=t=>pad.l+(W-pad.l-pad.r)*((Date.parse(t)-t0)/((t1-t0)||1)),Y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+ const path=k=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[k]).toFixed(1)).join('');
+ const area=path(1)+'L'+X(pts[pts.length-1][0]).toFixed(1)+' '+(H-pad.b)+'L'+X(pts[0][0]).toFixed(1)+' '+(H-pad.b)+'Z';
+ const grid=[hi,(hi+lo)/2,lo].map(v=>'<line x1="'+pad.l+'" x2="'+(W-pad.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-dasharray="3 4"/><text x="'+(W-pad.r+6)+'" y="'+(Y(v)+4)+'" fill="var(--muted)" style="font:600 12px Space Grotesk,sans-serif">'+fmt(v,2)+'</text>').join('');
+ const dl=t=>new Date(t).toLocaleDateString('ar-LY',{...TZ,day:'numeric',month:'short'});
+ const lp=pts[pts.length-1];
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ svg.innerHTML='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00a36b" stop-opacity=".28"/><stop offset="1" stop-color="#00a36b" stop-opacity="0"/></linearGradient></defs>'+grid+
+  '<path d="'+area+'" fill="url(#ga)"/><path d="'+path(2)+'" fill="none" stroke="#2563c9" stroke-width="2" stroke-linejoin="round" opacity=".75"/><path d="'+path(1)+'" fill="none" stroke="var(--g2)" stroke-width="2.6" stroke-linejoin="round"/>'+
+  '<circle cx="'+X(lp[0])+'" cy="'+Y(lp[1])+'" r="5" fill="var(--g2)" stroke="var(--card)" stroke-width="2"/>'+
+  '<text x="'+pad.l+'" y="'+(H-10)+'" text-anchor="start" fill="var(--muted)" style="font-size:12px;direction:ltr">'+dl(pts[0][0])+'</text><text x="'+(W-pad.r)+'" y="'+(H-10)+'" text-anchor="end" fill="var(--muted)" style="font-size:12px;direction:ltr">'+dl(lp[0])+'</text>';
+ const cs=pts.map(p=>p[1]),ch=delta(lp[1],pts[0][1]);
+ $('stats').innerHTML='<div><span>أعلى نقدي</span><b class="n">'+fmt(Math.max(...cs),2)+'</b></div><div><span>أقل نقدي</span><b class="n">'+fmt(Math.min(...cs),2)+'</b></div><div><span>التغير في الفترة</span><b class="n '+dCls(ch)+'">'+(ch>0?'+':'')+fmt(ch,2)+'</b></div>';
+}
+$('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.d;set(K.range,range);chart()});
+const ro=new ResizeObserver(()=>{if(!$('vRates').hidden)chart()});ro.observe($('chart'));
+const loadHist=()=>fetch('history.json?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(h=>{if(Array.isArray(h)){hist=h;if(!hist.length||hist[hist.length-1][0]<REF.t)hist.push([REF.t,REF.LYD,REF.CHQ]);chart()}}).catch(()=>{});
+
+/* routing */
+const VIEWS={'':['vConv','topConv','n-conv','حاسبة العملات'],'#price':['vPrice','topPrice','n-price','التسعير'],'#rates':['vRates','topRates','n-rates','سعر الدولار']};
+function route(){const v=VIEWS[location.hash]?location.hash:'';
+ for(const k in VIEWS){const [a,b,c]=VIEWS[k],on=k===v;$(a).hidden=!on;$(b).hidden=!on;$(c).toggleAttribute('aria-current',on);if(on)$(c).setAttribute('aria-current','page')}
+ $('ttl').textContent=VIEWS[v][3];$('pill').hidden=v==='#rates';
+ if(v==='#price')price();if(v==='#rates')chart();scrollTo(0,0)}
+$('n-conv').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname);route()});
+addEventListener('hashchange',route);
+
+function recalc(){markMode();conv();price()}
+
+/* inputs */
+const selAll=i=>i.addEventListener('focus',()=>setTimeout(()=>{try{i.setSelectionRange(0,i.value.length)}catch(e){}},0));
+[amt,rate,rcfa,cost,pVal,$('lQty')].forEach(selAll);
+document.querySelectorAll('.amt').forEach(r=>r.addEventListener('click',e=>{if(e.target===r||e.target.classList.contains('code'))r.querySelector('input').focus()}));
+
+/* boot */
+showRef();build();price();renderLog();route();loadHist();
 const refresh=()=>fetch('./?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
  const m=t.match(/const REF=(\{.*\});/);if(!m)return;
  const n=JSON.parse(m[1].replace(/'/g,'"').replace(/([{,])(\w+):/g,'$1"$2":'));
  if(!n.t||!(n.LYD>0)||!(n.t>REF.t))return;
- Object.assign(REF,n);if(!n.P)delete REF.P;showRef();
- if(mode==='cash'||mode==='chq')rate.value=mode==='cash'?REF.LYD:REF.CHQ;calc();
+ Object.assign(REF,n);if(!n.P)delete REF.P;
+ if(mode==='cash'||mode==='chq')rate.value=mode==='cash'?REF.LYD:REF.CHQ;
+ showRef();recalc();loadHist();
 }).catch(()=>{});
 refresh();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 }

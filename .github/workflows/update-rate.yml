@@ -16,6 +16,7 @@ jobs:
           git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update dollar rate"
+          git add index.html history.json
+          git commit -m "Update dollar rate"
           git pull --rebase origin main
           git push origin HEAD:main
