@@ -111,6 +111,16 @@ label.k{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
 .tot .gain span:last-child{color:var(--g2);font-weight:700}
 .la{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 
+.sv{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sv:last-child{border:0}
+.sv button.op{all:unset;cursor:pointer;display:block}
+.sv b{display:block;font-weight:600;overflow-wrap:anywhere}.sv small{color:var(--muted);font-size:13px}
+.sv .pz{font:700 16px "Space Grotesk",sans-serif;direction:ltr;text-align:left}
+.badge{display:inline-block;font-size:12px;font-weight:600;color:var(--g2);background:var(--soft);border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+.sheet{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet>div{width:100%;max-width:520px;max-height:100%;overflow:auto;background:var(--card);border-radius:22px;padding:14px}
+.sheet img{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.sheet p{margin:10px 2px;font-size:14px;color:var(--muted)}
 /* rates */
 .now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .rc{border:0;text-align:right;padding:14px;border-radius:18px;background:var(--bg);cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -190,10 +200,30 @@ label.k{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
    <p class="auto" id="lStat">اكتب سعر الحاجة فوق، وتتزاد للسجل بروحها.</p>
   </div>
   <div class="box">
-   <div class="hd"><h2>السجل</h2><span id="lCount"></span></div>
+   <div class="hd"><h2 id="invTitle">الفاتورة الحالية</h2><span id="lCount"></span></div>
    <div id="lList"></div>
    <div class="tot" id="lTot"></div>
-   <div class="la" id="lAct"><button type="button" class="btn" id="lShare">مشاركة السجل</button><button type="button" class="btn ghost" id="lClear">مسح الكل</button></div>
+   <div id="lAct">
+    <label class="k" for="invName" style="margin-top:12px">اسم الفاتورة ولا الزبون</label>
+    <input class="tx" id="invName" type="text" autocomplete="off" placeholder="مثلاً: طلبية علي">
+    <button type="button" class="btn" id="invSave" style="margin-top:10px">حفظ الفاتورة وبدء وحدة جديدة</button>
+    <div class="la"><button type="button" class="btn ghost" id="invImg">فاتورة للزبون</button><button type="button" class="btn ghost" id="lShare">مشاركة كنص</button></div>
+    <button type="button" class="btn ghost" id="lClear" style="margin-top:8px">مسح الكل</button>
+   </div>
+  </div>
+  <div class="box" id="savedBox">
+   <div class="hd"><h2>الفواتير المحفوظة</h2><span id="svCount"></span></div>
+   <div id="svList"></div>
+  </div>
+  <div class="box">
+   <h2>إعدادات الفاتورة والنسخ الاحتياطي</h2>
+   <label class="k" for="shop">اسم المحل (يطلع فوق في الفاتورة)</label>
+   <input class="tx" id="shop" type="text" autocomplete="off" placeholder="مثلاً: محل أيمن للإلكترونيات">
+   <label class="k" for="shopTel" style="margin-top:10px">رقم الهاتف (اختياري)</label>
+   <input class="tx" id="shopTel" type="text" inputmode="tel" autocomplete="off" placeholder="09X XXX XXXX" style="direction:ltr;text-align:right">
+   <div class="la"><button type="button" class="btn ghost" id="bkOut">تصدير نسخة احتياطية</button><button type="button" class="btn ghost" id="bkIn">استرجاع نسخة</button></div>
+   <input type="file" id="bkFile" accept=".json,application/json" hidden>
+   <p class="note" id="bkNote">البيانات محفوظة في الآيفون بس. صدّر نسخة احتياطية من وقت لوقت وخليها في الملفات ولا ابعتها لروحك.</p>
   </div>
  </section>
 
@@ -230,6 +260,7 @@ label.k{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
  <a href="#price" id="n-price"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>تسعير</a>
  <a href="#rates" id="n-rates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>الأسعار</a>
 </div></nav>
+<div class="sheet" id="sheet" hidden><div><img id="invPrev" alt="صورة الفاتورة"><p>لو ما طلعتش قائمة المشاركة، اضغط على الصورة مطول واختار "حفظ في الصور".</p><div class="la"><button type="button" class="btn" id="invShare">مشاركة الصورة</button><button type="button" class="btn ghost" id="sheetX">سكّر</button></div></div></div>
 <div class="toast" id="toast" hidden><span id="toastT"></span><button type="button" id="toastB">تراجع</button></div>
 
 <script>
@@ -352,6 +383,75 @@ let clearArm=0;$('lClear').addEventListener('click',()=>{const b=$('lClear');if(
 $('lShare').addEventListener('click',()=>{const T=log.reduce((a,x)=>a+x.sell*x.qty,0);
  share(log.slice().reverse().map((x,i)=>(x.name||'حاجة '+(i+1))+': '+x.qty+' × '+fmt(x.sell,2)+' = '+fmt(x.sell*x.qty,2)+' د.ل').join('\n')+'\n—\nالمجموع: '+fmt(T,2)+' د.ل')});
 
+/* saved invoices */
+const IK='calc.inv.v1',CK='calc.curinv.v1',NK='calc.invname.v1',SK='calc.shop.v1',TK='calc.shoptel.v1';
+let invs=[];try{invs=JSON.parse(localStorage.getItem(IK)||'[]');if(!Array.isArray(invs))invs=[]}catch(e){invs=[]}
+let curInv=get(CK,'')||null;if(curInv&&!invs.some(x=>x.id===curInv))curInv=null;
+const invName=$('invName');invName.value=get(NK,'');$('shop').value=get(SK,'');$('shopTel').value=get(TK,'');
+const saveInvs=()=>{try{localStorage.setItem(IK,JSON.stringify(invs));localStorage.setItem(CK,curInv||'');localStorage.setItem(NK,invName.value)}catch(e){}};
+const sum=items=>items.reduce((a,x)=>a+x.sell*x.qty,0);
+const dShort=ts=>new Date(ts).toLocaleDateString('ar-LY',{day:'numeric',month:'long',year:'numeric'});
+function renderSaved(){
+ $('invTitle').textContent=curInv?'فاتورة: '+((invs.find(x=>x.id===curInv)||{}).name||''):'الفاتورة الحالية';
+ $('svCount').textContent=invs.length?invs.length+' فاتورة':'';
+ $('svList').innerHTML=invs.length?invs.slice().sort((a,b)=>b.ts-a.ts).map(x=>'<div class="sv"><button type="button" class="op" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+(x.id===curInv?'<span class="badge">مفتوحة</span>':'')+'</b><small>'+dShort(x.ts)+' · '+x.items.reduce((a,y)=>a+y.qty,0)+' قطعة</small></button><div class="pz">'+fmt(sum(x.items),2)+'</div><button type="button" class="del" data-id="'+esc(x.id)+'" aria-label="حذف">×</button></div>').join(''):'<p class="empty">ما فيش فواتير محفوظة. لما تكمل فاتورة اضغط "حفظ الفاتورة".</p>';
+}
+function storeCurrent(){if(!log.length)return null;const name=invName.value.trim().slice(0,60)||'فاتورة '+dShort(Date.now());
+ let x=curInv&&invs.find(v=>v.id===curInv);if(x){x.name=name;x.items=log.map(i=>({...i}));x.ts=Date.now()}else{x={id:'i'+Date.now().toString(36),name,ts:Date.now(),items:log.map(i=>({...i}))};invs.push(x)}return x}
+$('invSave').addEventListener('click',()=>{const x=storeCurrent();if(!x){toast('السجل فاضي');return}
+ log=[];curTs=null;curInv=null;invName.value='';$('lName').value='';$('lQty').value='1';$('lStat').textContent='اكتب سعر الحاجة الجديدة، وتتزاد للسجل بروحها.';$('lStat').className='auto';saveLog();saveInvs();renderLog();renderSaved();toast('انحفظت "'+x.name+'"')});
+invName.addEventListener('input',()=>set(NK,invName.value));
+$('svList').addEventListener('click',e=>{const op=e.target.closest('.op'),del=e.target.closest('.del');
+ if(op){const id=op.dataset.id;if(id===curInv)return;if(log.length)storeCurrent();const x=invs.find(v=>v.id===id);if(!x)return;
+  log=x.items.map(i=>({...i}));curInv=id;curTs=null;$('lName').value='';$('lQty').value='1';invName.value=x.name;saveLog();saveInvs();renderLog();renderSaved();toast('انفتحت "'+x.name+'"');$('invTitle').scrollIntoView({behavior:'smooth',block:'start'})}
+ if(del){const id=del.dataset.id,i=invs.findIndex(v=>v.id===id),x=invs[i];invs.splice(i,1);if(curInv===id)curInv=null;saveInvs();renderSaved();
+  toast('انحذفت "'+x.name+'"',()=>{invs.splice(i,0,x);saveInvs();renderSaved()})}});
+$('shop').addEventListener('input',()=>set(SK,$('shop').value));$('shopTel').addEventListener('input',()=>set(TK,$('shopTel').value));
+
+/* invoice image */
+let invFile=null,invUrl='';
+async function makeInvoice(){
+ if(!log.length){toast('السجل فاضي');return}
+ try{await Promise.all(['700 40px "IBM Plex Sans Arabic"','500 30px "IBM Plex Sans Arabic"','700 34px "Space Grotesk"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const items=log.slice().reverse(),W=1080,rowH=96,top=330,H=top+items.length*rowH+330,c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d'),AR='"IBM Plex Sans Arabic",sans-serif',NUM='"Space Grotesk","IBM Plex Sans Arabic",sans-serif';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const g=x.createLinearGradient(W,0,0,240);g.addColorStop(0,'#00a36b');g.addColorStop(1,'#003d29');x.fillStyle=g;x.fillRect(0,0,W,240);
+ x.direction='rtl';x.textAlign='right';x.fillStyle='#fff';
+ x.font='700 52px '+AR;x.fillText($('shop').value.trim()||'فاتورة',W-64,104);
+ x.font='500 30px '+AR;x.globalAlpha=.85;
+ const sub=[invName.value.trim(),new Date().toLocaleDateString('ar-LY',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(' · ');x.fillText(sub,W-64,160);
+ const tel=$('shopTel').value.trim();if(tel){x.textAlign='left';x.direction='ltr';x.font='600 30px '+NUM;x.fillText(tel,64,160);x.direction='rtl';x.textAlign='right'}
+ x.globalAlpha=1;
+ x.fillStyle='#5a6a62';x.font='600 28px '+AR;x.fillText('الحاجة',W-64,top-30);x.textAlign='center';x.fillText('الكمية × السعر',W/2-20,top-30);x.textAlign='left';x.fillText('المجموع',64,top-30);
+ x.strokeStyle='#dde9e2';x.lineWidth=2;
+ items.forEach((it,i)=>{const y=top+i*rowH;x.beginPath();x.moveTo(64,y);x.lineTo(W-64,y);x.stroke();
+  x.fillStyle='#0a140f';x.textAlign='right';x.direction='rtl';x.font='600 34px '+AR;let nm=it.name||'حاجة '+(i+1);while(x.measureText(nm).width>420&&nm.length>3)nm=nm.slice(0,-2);if(nm!==(it.name||'حاجة '+(i+1)))nm+='…';x.fillText(nm,W-64,y+60);
+  x.direction='ltr';x.textAlign='center';x.font='500 32px '+NUM;x.fillStyle='#5a6a62';x.fillText(it.qty+' × '+fmt(it.sell,2),W/2-20,y+60);
+  x.textAlign='left';x.font='700 36px '+NUM;x.fillStyle='#0a140f';x.fillText(fmt(it.sell*it.qty,2),64,y+60)});
+ const ty=top+items.length*rowH+30;x.fillStyle='#e4f3eb';x.beginPath();x.roundRect?x.roundRect(48,ty,W-96,140,28):x.rect(48,ty,W-96,140);x.fill();
+ x.direction='rtl';x.textAlign='right';x.fillStyle='#003d29';x.font='700 40px '+AR;x.fillText('المجموع',W-90,ty+86);
+ x.direction='ltr';x.textAlign='left';x.font='700 60px '+NUM;x.fillText(fmt(sum(items),2),90,ty+92);const nw=x.measureText(fmt(sum(items),2)).width;x.font='600 30px '+AR;x.direction='rtl';x.textAlign='left';x.fillText('د.ل',100+nw,ty+90);
+ x.direction='rtl';x.textAlign='center';x.fillStyle='#5a6a62';x.font='500 28px '+AR;x.fillText('شكراً لتعاملكم معانا',W/2,H-70);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('تعذّر تجهيز الصورة');return}
+ invFile=new File([blob],'فاتورة.png',{type:'image/png'});if(invUrl)URL.revokeObjectURL(invUrl);invUrl=URL.createObjectURL(blob);$('invPrev').src=invUrl;$('sheet').hidden=false}
+$('invImg').addEventListener('click',makeInvoice);
+$('sheetX').addEventListener('click',()=>{$('sheet').hidden=true});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
+$('invShare').addEventListener('click',async()=>{if(!invFile)return;try{if(navigator.canShare&&navigator.canShare({files:[invFile]})){await navigator.share({files:[invFile]});return}
+ const a=document.createElement('a');a.href=invUrl;a.download='فاتورة.png';document.body.appendChild(a);a.click();a.remove()}catch(e){if(e&&e.name!=='AbortError')toast('تعذّرت المشاركة')}});
+
+/* backup */
+const keys=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(calc\.|usdlyd\.|usdcfa\.)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
+$('bkOut').addEventListener('click',async()=>{const d=new Date(),name='نسخة-الحاسبة-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+ const f=new File([JSON.stringify({app:'dinar-calc',v:1,ts:Date.now(),data:keys()})],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('انحفظت النسخة')}catch(e){if(e&&e.name!=='AbortError')toast('تعذّر التصدير')}});
+$('bkIn').addEventListener('click',()=>$('bkFile').click());
+$('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());if(!j||j.app!=='dinar-calc'||typeof j.data!=='object')throw 0;
+  const n=Object.keys(j.data).filter(k=>/^(calc\.|usdlyd\.|usdcfa\.)/.test(k));for(const k of n)localStorage.setItem(k,String(j.data[k]));
+  toast('انرجعت النسخة ✓');setTimeout(()=>location.reload(),900)}catch(err){toast('الملف هذا موش نسخة من الحاسبة')}});
+
 /* history chart */
 let hist=[],range=get(K.range,'30');
 function chart(){
@@ -396,7 +496,7 @@ const selAll=i=>i.addEventListener('focus',()=>setTimeout(()=>{try{i.setSelectio
 document.querySelectorAll('.amt').forEach(r=>r.addEventListener('click',e=>{if(e.target===r||e.target.classList.contains('code'))r.querySelector('input').focus()}));
 
 /* boot */
-showRef();build();price();renderLog();route();loadHist();
+showRef();build();price();renderLog();renderSaved();route();loadHist();
 const refresh=()=>fetch('./?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
  const m=t.match(/const REF=(\{.*\});/);if(!m)return;
  const n=JSON.parse(m[1].replace(/'/g,'"').replace(/([{,])(\w+):/g,'$1"$2":'));
